@@ -144,6 +144,25 @@ tr.rowd td.c-ge{background:var(--ge-soft)}tr.rowd td.c-dr{background:var(--seg-s
 .empty b{display:block;color:var(--ink);font-family:var(--font-d);font-size:22px;margin-bottom:4px}
 .wait{color:var(--ink-3);font-size:14px}
 .foot{font-size:12px;color:var(--ink-3);margin:12px 4px 0}
+.mcards{display:none;flex-direction:column;gap:12px}
+.mc{border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.mc.c-ge{background:var(--ge-soft);border:2px solid var(--ge)}.mc.c-dr{background:var(--seg-soft);border:2px solid var(--seg)}
+.mc .hd{font-size:16px}.mc .hd svg{width:20px;height:20px}
+.mc .rec{margin:0 0 4px}
+.mc .q{grid-column:2;grid-row:1/span 2;text-align:right;font-family:var(--font-d);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
+.mc .q small{display:block;font-family:var(--font);font-size:12px;font-weight:400;color:var(--ink-3)}
+.mc .hs{grid-column:1}
+.mc .st{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;margin-top:4px;padding-top:8px;border-top:1px solid var(--line)}
+.mc .st b{color:var(--ink);font-weight:600}
+.mc .st .dd{color:var(--c);font-weight:700}
+.mc details{grid-column:1/-1;font-size:13px;color:var(--ink-2)}
+.mc summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+.mc summary::-webkit-details-marker{display:none}
+.mc summary .badge{margin:4px 0}
+.mc summary::after{content:"Qué cubre ›";color:var(--ink-3);margin-left:auto;font-size:12px;white-space:nowrap}
+.mc details[open] summary::after{content:"Ocultar"}
+.mc details p{margin:6px 0 0}
+@media (max-width:700px){.scroll{display:none}.mcards{display:flex}.box{padding:14px;border-radius:0 20px 20px 20px}.ctx{text-align:left}}
 </style>
 <section class="res" aria-live="polite">
   <div class="tabs"><span><i>1</i>Resultados del cálculo</span></div>
@@ -283,7 +302,10 @@ function renderOut(){const c=cat(),v=S.v[c.id],P=v.P,n=S.n;
   ${row('Total (CTC)',k=>R[k]?`<span class="ctc">${clp(R[k].ctc)}</span>`:'')}
   ${row('Diferencia por cuota<small>vs garantía de producto</small>',k=>k==='nor'||!R[k]?'':`<span class="dif">+${clp(R[k].q-base.q)}</span><div class="sm">al mes</div>`,'rowd')}
   ${row('Qué cubre',k=>`<div class="cov">${PL[k].badge?`<span class="badge" style="--b:${PL[k].b};--bi:${PL[k].bi}">${PL[k].badge}</span><br>`:''}${PL[k].cov}</div>`)}
-  </tbody></table></div>`}
+  </tbody></table></div><div class="mcards">${c.prot.map(k=>{const p=PL[k],r=R[k];
+    const q=r?`<div class="q">${clp(r.q)}<small>${n} cuotas${si?' · precio contado':''}</small></div>`:`<div class="q"><small>Escribe su precio</small></div>`;
+    const st=r?`<div class="st"><span>${k==='nor'?'Incluida':'Protección <b>'+clp(v[k])+'</b>'}</span><span>CTC <b>${clp(r.ctc)}</b></span>${k==='nor'?'':`<span class="dd">+${clp(r.q-base.q)} al mes</span>`}</div>`:'';
+    return `<article class="mc c-${k}" style="--c:${p.c}"><div>${p.rec?'<span class="rec">Recomendado</span>':''}<div class="hd"><svg viewBox="0 0 24 24">${PI[k]}</svg>${p.name}</div></div>${q}<div class="hs">${p.sub}</div>${st}<details><summary>${p.badge?`<span class="badge" style="--b:${p.b};--bi:${p.bi}">${p.badge}</span>`:''}</summary><p>${p.cov}</p></details></article>`}).join('')}</div>`}
 
 function renderTyc(){const c=cat();$('tycSub').textContent=c.name+': qué cubre cada protección disponible en esta categoría.';
   $('tg').innerHTML=c.prot.map(k=>{const p=PL[k],t=TYC[k];return `<article class="tc" style="--c:${p.c}"><h3>${p.name}</h3>${p.badge?`<span class="badge" style="--b:${p.b};--bi:${p.bi}">${p.badge}</span>`:''}<h4>Cubre</h4><ul>${t.si.map(x=>`<li>${x}</li>`).join('')}</ul><h4>No cubre</h4><ul>${t.no.map(x=>`<li>${x}</li>`).join('')}</ul><p class="note" style="margin-top:10px">${t.nota}</p></article>`}).join('')}
