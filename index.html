@@ -101,7 +101,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:30px}
     <div class="nq"><span class="lab">Cuotas</span><output id="nOut" class="num">12</output></div>
     <input type="range" id="rng" min="0" max="6" step="1" aria-label="Número de cuotas">
     <div class="chips" id="chips" role="group" aria-label="Cuotas"></div>
-    <label class="sw"><span><b>10 y 12 cuotas precio contado</b><small>Actívalo solo si el evento vigente lo aplica</small></span><input type="checkbox" id="evt"></label>
+    <label class="sw"><span><b>6, 10 y 12 cuotas precio contado</b><small>Actívalo solo si el evento vigente lo aplica</small></span><input type="checkbox" id="evt"></label>
   </div>
 </aside>
 
@@ -227,7 +227,7 @@ function rateFor(n){const pts=TERMS.map(t=>[t,implied(FX.c[t],t,FX.price)]);
   const [a,ra]=pts[pts.length-2],[b,rb]=pts[pts.length-1];return Math.max(0,rb+(rb-ra)*(n-b)/(b-a))}
 function rawQ(P,n){if(FX.c[n])return Math.round(P*FX.c[n]/FX.price);const r=rateFor(n);return Math.round(P*r/(1-Math.pow(1+r,-n)))}
 function iteMonth(){const q=rawQ(ITE.price,ITE.n);return Math.max(0,(ITE.ctc-q*ITE.n)/ITE.price/Math.min(ITE.n,12))}
-function cuota(P,n){if(S.evt&&(n===10||n===12))return {q:Math.round(P/n),ctc:P,si:true};
+function cuota(P,n){if(S.evt&&(n===6||n===10||n===12))return {q:Math.round(P/n),ctc:P,si:true};
   const q=rawQ(P,n);return {q,ctc:q*n+Math.round(P*iteMonth()*Math.min(n,12))}}
 
 /* íconos */
@@ -297,10 +297,10 @@ function renderInputs(){const c=cat(),v=S.v[c.id];
   fmtIn($('iP'),v.P);fmtIn($('iGE'),v.ge);fmtIn($('iDR'),v.dr);fmtIn($('iDM'),v.dm)}
 function renderTerms(){const T=terms();if(!T.includes(S.n))S.n=12;
   $('rng').max=T.length-1;$('rng').value=T.indexOf(S.n);$('nOut').textContent=S.n;$('evt').checked=S.evt;
-  $('chips').innerHTML=T.map(n=>{const si=S.evt&&(n===10||n===12);return `<button class="chip${si?' si':''}" type="button" data-n="${n}" aria-pressed="${n===S.n}">${n}${si?' · precio contado':''}</button>`}).join('')}
+  $('chips').innerHTML=T.map(n=>{const si=S.evt&&(n===6||n===10||n===12);return `<button class="chip${si?' si':''}" type="button" data-n="${n}" aria-pressed="${n===S.n}">${n}${si?' · precio contado':''}</button>`}).join('')}
 
 function renderOut(){const c=cat(),v=S.v[c.id],P=v.P,n=S.n;
-  $('ctx').textContent=c.name+(P?' · '+clp(P):'')+' · '+n+' cuotas'+(S.evt&&(n===10||n===12)?' precio contado':'');
+  $('ctx').textContent=c.name+(P?' · '+clp(P):'')+' · '+n+' cuotas'+(S.evt&&(n===6||n===10||n===12)?' precio contado':'');
   if(!P){$('out').innerHTML='<div class="empty"><b>Escribe el precio del producto</b>Luego agrega el precio de la garantía extendida'+(c.prot.includes('dr')?', del Seguro Connect Daño y Robo':'')+(c.prot.includes('dm')?' y del Seguro Connect Daño':'')+' para comparar las cuotas.</div>';return}
   const R={};c.prot.forEach(k=>{const val=k==='nor'?0:v[k];R[k]=(k==='nor'||val)?{val,...cuota(P+val,n)}:null});
   const base=R.nor;
@@ -308,7 +308,7 @@ function renderOut(){const c=cat(),v=S.v[c.id],P=v.P,n=S.n;
   const head=c.prot.map(k=>`<th class="c-${k}" style="--c:${PL[k].c}">${PL[k].rec?'<span class="rec">Recomendado</span>':''}<div class="hd"><svg viewBox="0 0 24 24">${PI[k]}</svg>${PL[k].name}</div><div class="hs">${PL[k].sub}</div></th>`).join('');
   const row=(lab,f,cls)=>`<tr class="${cls||''}"><td class="rl">${lab}</td>${c.prot.map(k=>cell(k,f(k))).join('')}</tr>`;
   const miss=k=>`<span class="wait">Escribe su precio para ver la cuota</span>`;
-  const si=S.evt&&(n===10||n===12);
+  const si=S.evt&&(n===6||n===10||n===12);
   $('out').innerHTML=`<div class="scroll"><table><thead><tr><th></th>${head}</tr></thead><tbody>
   ${row('Valor de la protección',k=>k==='nor'?'<span class="sm">Incluida con el producto</span>':(v[k]?`<span class="mid">${clp(v[k])}</span><div class="sm">Producto ${clp(P)}</div>`:miss(k)))}
   ${row(`${n} cuotas de${si?'<small>precio contado</small>':''}`,k=>R[k]?`<span class="big">${clp(R[k].q)}</span>`:'')}
@@ -335,7 +335,7 @@ $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!
 [['iP','P'],['iGE','ge'],['iDR','dr'],['iDM','dm']].forEach(([id,k])=>{const el=$(id);el.addEventListener('input',()=>{const n=dg(el.value);S.v[S.cat][k]=n;el.value=n?n.toLocaleString('es-CL'):'';save();renderOut()})});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;S.n=+b.dataset.n;save();renderTerms();renderOut()});
 $('rng').addEventListener('input',()=>{S.n=terms()[+$('rng').value];save();renderTerms();renderOut()});
-$('evt').addEventListener('change',()=>{S.evt=$('evt').checked;if(S.evt&&S.n!==10)S.n=12;save();renderTerms();renderOut();toast(S.evt?'10 y 12 cuotas a precio contado activado':'Cuotas normales')});
+$('evt').addEventListener('change',()=>{S.evt=$('evt').checked;if(S.evt&&![6,10].includes(S.n))S.n=12;save();renderTerms();renderOut();toast(S.evt?'6, 10 y 12 cuotas a precio contado activado':'Cuotas normales')});
 $('bClear').addEventListener('click',()=>{S.v[S.cat]=blank();save();renderInputs();renderOut();$('iP').focus()});
 $('fxSave').addEventListener('click',()=>{const fx={price:dg($('fxP').value),c:{}};let ok=!!fx.price;TERMS.forEach(n=>{fx.c[n]=dg($('fx'+n).value);if(!fx.c[n])ok=false});
   const ite={price:dg($('itP').value),n:dg($('itN').value),ctc:dg($('itC').value)};if(!ite.price||!ite.n||!ite.ctc)ok=false;

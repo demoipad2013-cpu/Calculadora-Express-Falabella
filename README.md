@@ -8,7 +8,7 @@ Calculadora de cuotas para vendedores, con precio escrito a mano.
   - Telefonía: garantía extendida, garantía de producto, Seguro Connect Daño y Robo, Seguro Connect Daño.
   - Computación y Tablets: garantía extendida, garantía de producto, Seguro Connect Daño.
   - SmartWatch, Audífonos, Videojuegos y Electrodomésticos: garantía extendida, garantía de producto (términos según el Certificado de Garantía Extendida Falabella 2024).
-- Cuotas 3, 6, 12, 18, 24, 36 y 48 con los factores de la Calculadora Apple; botón de 10 y 12 cuotas a precio contado para eventos.
+- Cuotas 3, 6, 12, 18, 24, 36 y 48 con los factores de la Calculadora Apple; botón de 6, 10 y 12 cuotas a precio contado para eventos.
 - Factores editables en «Ajustes de factores de cuotas» (se guardan en el equipo).
 
 ## Publicar en GitHub Pages
