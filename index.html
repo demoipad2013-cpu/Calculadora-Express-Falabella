@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Calculadora Express Falabella</title>
-<meta name="claude:search" content="Calculadora de cuotas para vendedores de tienda, con precio escrito a mano. Por categoría (telefonía, computación, tablets, smartwatch, audífonos) compara la cuota con garantía extendida, garantía de producto y seguros de daño y robo o daño. Diseño oscuro de estilo Apple con íconos neón y tabla comparativa.">
+<meta name="claude:search" content="Calculadora de cuotas para vendedores de tienda, con precio escrito a mano. Por categoría (telefonía, computación, tablets, smartwatch, audífonos, videojuegos, electrodomésticos) compara la cuota con garantía extendida, garantía de producto y seguros de daño y robo o daño. Diseño oscuro de estilo Apple con íconos neón y tabla comparativa.">
 <style>
 /* VOICE: herramienta de vendedor, sobria, oscura, estilo Apple.
    IDEA: la misma calculadora Apple del vendedor, ahora multimarca.
@@ -178,7 +178,7 @@ tr.rowd td.c-ge{background:var(--ge-soft)}tr.rowd td.c-dr{background:var(--seg-s
 .tyc{padding-block:10px 40px}
 .tyc h2{font-family:var(--font-d);font-size:clamp(26px,3vw,34px);font-weight:600;margin:0 0 4px}
 .tyc>p{color:var(--ink-3);margin:0 0 18px}
-.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
 .tc{background:var(--surface);border-radius:20px;padding:22px;border-top:3px solid var(--c)}
 .tc h3{margin:0 0 4px;font-family:var(--font-d);font-size:20px;color:var(--c)}
 .tc .badge{margin:6px 0 10px}
@@ -236,7 +236,9 @@ const IC={
  comp:'<rect x="9" y="9" width="30" height="20" rx="2"/><path d="M4 35h40l-2 3H6Z"/>',
  tab:'<rect x="9" y="5" width="30" height="38" rx="3.5"/><circle cx="24" cy="38.5" r="1.2"/>',
  sw:'<rect x="13" y="13" width="22" height="22" rx="6"/><path d="M17 13l2-9h10l2 9M17 35l2 9h10l2-9"/><path d="M24 19v5l3.5 2.5"/>',
- aud:'<path d="M8 30v-6a16 16 0 0 1 32 0v6"/><rect x="6" y="28" width="8" height="13" rx="3"/><rect x="34" y="28" width="8" height="13" rx="3"/>'
+ aud:'<path d="M8 30v-6a16 16 0 0 1 32 0v6"/><rect x="6" y="28" width="8" height="13" rx="3"/><rect x="34" y="28" width="8" height="13" rx="3"/>',
+ vg:'<path d="M15 15h18a9 9 0 0 1 8.6 6.4l2.6 9.4a4.4 4.4 0 0 1-7.6 4L32 29H16l-4.6 5.8a4.4 4.4 0 0 1-7.6-4l2.6-9.4A9 9 0 0 1 15 15z"/><path d="M14 19v7M10.5 22.5h7"/><circle cx="31" cy="20.5" r="1.4"/><circle cx="35" cy="24.5" r="1.4"/>',
+ elec:'<rect x="10" y="5" width="28" height="38" rx="3"/><path d="M10 13h28"/><circle cx="24" cy="28" r="9"/><path d="M19 29.5c2 1.5 3.5 1.5 5 0s3-1.5 5 0"/><circle cx="15" cy="9" r="1"/><circle cx="19.5" cy="9" r="1"/>'
 };
 const PI={
  ge:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
@@ -249,7 +251,9 @@ const CATS=[
  {id:'comp',name:'Computación',neo:'#a43bff',prot:['ge','nor','dm']},
  {id:'tab',name:'Tablets',neo:'#ffe600',prot:['ge','nor','dm']},
  {id:'sw',name:'SmartWatch',neo:'#00e5ff',prot:['ge','nor']},
- {id:'aud',name:'Audífonos',neo:'#d65cff',prot:['ge','nor']}
+ {id:'aud',name:'Audífonos',neo:'#d65cff',prot:['ge','nor']},
+ {id:'vg',name:'Videojuegos',neo:'#ff2a3c',prot:['ge','nor']},
+ {id:'elec',name:'Electrodomésticos',neo:'#2e8bff',prot:['ge','nor']}
 ];
 const PL={
  ge:{name:'Garantía extendida',sub:'Falabella · después de la garantía de fábrica',c:'var(--ge)',rec:true,in:'iGE',badge:'Recupera el 100 % de la inversión',b:'var(--ge)',bi:'var(--ge-ink)',
@@ -267,6 +271,15 @@ const TYC={
  dr:{si:['Daño accidental: caídas, golpes y líquidos','Robo del equipo','Indemnización hasta el 70 % del valor del producto'],no:['Fallas de fabricación (las cubre la garantía)'],nota:'Seguro Connect. Rige según las condiciones de la póliza vigente.'},
  dm:{si:['Daño accidental: caídas, golpes y líquidos','Indemnización hasta el 70 % del valor del producto'],no:['Robo del equipo','Fallas de fabricación (las cubre la garantía)'],nota:'Seguro Connect. Rige según las condiciones de la póliza vigente.'}
 };
+
+/* Certificado de Garantía Extendida Falabella 2024 (videojuegos y electrodomésticos) */
+const CERT_SI=['Cubre el 100 % del valor del producto: si no se puede reparar, se reembolsa el total pagado','Fallas mecánicas, eléctricas o electrónicas no atribuibles al cliente, desde que termina la garantía legal o del fabricante','Daños eléctricos por variaciones de voltaje','Reparación en servicio técnico autorizado, con repuestos nuevos o reacondicionados equivalentes; plazo de 10 días hábiles','Reembolso del precio pagado con Gift Card o certificado de compra si falla después de la segunda reparación y hay un tercer diagnóstico, o si el producto costó $80.000 o menos'];
+const CERT_NO=['Fallas durante la garantía legal o del fabricante','Mal uso, descuido, falta de mantenimiento o uso comercial (por ejemplo, arriendo)','Incendio, robo, pérdida, vandalismo, oxidación, desastres naturales, derrame de líquidos, accidentes, caídas o golpes','Productos de consumo (pilas, baterías, tintas) y partes con desgaste natural','Número de serie alterado o reparación por técnico no autorizado','Aspectos externos (pintura) y mantenimiento normal, limpieza o ajustes'];
+const TYC_CAT={
+ vg:{ge:{si:CERT_SI,no:[...CERT_NO,'Accesorios: controles, cargadores, audífonos u otros'],nota:'Planes de 1, 2 o 3 años. Uso exclusivamente doméstico. Certificado de Garantía Extendida Falabella 2024.'}},
+ elec:{ge:{si:[...CERT_SI,'Visita técnica a domicilio para productos grandes, si la garantía del fabricante la contempla','Lavadoras, secadoras, cocinas y refrigeradores: equipo en préstamo (básico) mientras se repara, según disponibilidad'],no:[...CERT_NO,'Instalación, reinstalación o servicio a domicilio no contemplados','Mechas o quemadores de estufas a parafina y fallas por combustible no recomendado','Accesorios: controles remotos u otros'],nota:'Planes de 1, 2 o 3 años. Uso exclusivamente doméstico. Certificado de Garantía Extendida Falabella 2024.'}}
+};
+const USO={t:'Cómo hacerla efectiva',si:['Llamar al 600 329 2002 o ir a Servicio al Cliente de cualquier tienda Falabella','Presentar la boleta de compra (sigue vigente si el producto se regala o vende)','Retracto: devolución de la garantía con la boleta hasta 3 meses después de contratarla','Válida de Arica a Punta Arenas e Isla de Chiloé']};
 
 /* estado */
 const blank=()=>({P:0,ge:0,dr:0,dm:0});
@@ -308,7 +321,8 @@ function renderOut(){const c=cat(),v=S.v[c.id],P=v.P,n=S.n;
     return `<article class="mc c-${k}" style="--c:${p.c}"><div>${p.rec?'<span class="rec">Recomendado</span>':''}<div class="hd"><svg viewBox="0 0 24 24">${PI[k]}</svg>${p.name}</div></div>${q}<div class="hs">${p.sub}</div>${st}<details><summary>${p.badge?`<span class="badge" style="--b:${p.b};--bi:${p.bi}">${p.badge}</span>`:''}</summary><p>${p.cov}</p></details></article>`}).join('')}</div>`}
 
 function renderTyc(){const c=cat();$('tycSub').textContent=c.name+': qué cubre cada protección disponible en esta categoría.';
-  $('tg').innerHTML=c.prot.map(k=>{const p=PL[k],t=TYC[k];return `<article class="tc" style="--c:${p.c}"><h3>${p.name}</h3>${p.badge?`<span class="badge" style="--b:${p.b};--bi:${p.bi}">${p.badge}</span>`:''}<h4>Cubre</h4><ul>${t.si.map(x=>`<li>${x}</li>`).join('')}</ul><h4>No cubre</h4><ul>${t.no.map(x=>`<li>${x}</li>`).join('')}</ul><p class="note" style="margin-top:10px">${t.nota}</p></article>`}).join('')}
+  const ex=TYC_CAT[c.id];
+  $('tg').innerHTML=c.prot.map(k=>{const p=PL[k],t=(ex&&ex[k])||TYC[k];return `<article class="tc" style="--c:${p.c}"><h3>${p.name}</h3>${p.badge?`<span class="badge" style="--b:${p.b};--bi:${p.bi}">${p.badge}</span>`:''}<h4>Cubre</h4><ul>${t.si.map(x=>`<li>${x}</li>`).join('')}</ul><h4>No cubre</h4><ul>${t.no.map(x=>`<li>${x}</li>`).join('')}</ul><p class="note" style="margin-top:10px">${t.nota}</p></article>`}).join('')+(ex?`<article class="tc" style="--c:var(--seg)"><h3>${USO.t}</h3><ul>${USO.si.map(x=>`<li>${x}</li>`).join('')}</ul></article>`:'')}
 
 function renderFx(){$('fxIn').innerHTML=`<label>Precio de referencia<input id="fxP" inputmode="numeric" value="${FX.price.toLocaleString('es-CL')}"></label>`+TERMS.map(n=>`<label>${n} cuotas de<input id="fx${n}" inputmode="numeric" value="${FX.c[n].toLocaleString('es-CL')}"></label>`).join('')+
   `<label>CTC ref. · precio<input id="itP" inputmode="numeric" value="${ITE.price.toLocaleString('es-CL')}"></label><label>CTC ref. · cuotas<input id="itN" inputmode="numeric" value="${ITE.n}"></label><label>CTC ref. · total<input id="itC" inputmode="numeric" value="${ITE.ctc.toLocaleString('es-CL')}"></label>`}
