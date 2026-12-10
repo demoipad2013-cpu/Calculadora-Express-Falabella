@@ -144,6 +144,14 @@ tr.rowd td.c-ge{background:var(--ge-soft)}tr.rowd td.c-dr{background:var(--seg-s
 .empty b{display:block;color:var(--ink);font-family:var(--font-d);font-size:22px;margin-bottom:4px}
 .wait{color:var(--ink-3);font-size:14px}
 .foot{font-size:12px;color:var(--ink-3);margin:12px 4px 0}
+.gc{display:flex;gap:14px;align-items:flex-start;background:var(--ge-soft);border:1.5px solid var(--ge);border-radius:18px;padding:14px 16px;margin-top:14px}
+.gc .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--ge);display:flex;align-items:center;justify-content:center}
+.gc .ic svg{width:26px;height:26px;fill:none;stroke:var(--ge-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gc b{display:block;font-family:var(--font-d);font-size:17px;color:var(--ge);margin-bottom:2px}
+.gc p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.45}
+.gc p+p{margin-top:4px}
+.gc.mob{display:none}@media (max-width:700px){.gc{display:none}.gc.mob{display:flex}}
+.gc.soft{background:var(--surface-2);border-color:var(--line)}.gc.soft .ic{background:var(--surface)}.gc.soft .ic svg{stroke:var(--ge)}
 .mcards{display:none;flex-direction:column;gap:12px}
 .mc{border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
 .mc.c-ge{background:var(--ge-soft);border:2px solid var(--ge)}.mc.c-dr{background:var(--seg-soft);border:2px solid var(--seg)}
@@ -179,6 +187,9 @@ tr.rowd td.c-ge{background:var(--ge-soft)}tr.rowd td.c-dr{background:var(--seg-s
 .tyc h2{font-family:var(--font-d);font-size:clamp(26px,3vw,34px);font-weight:600;margin:0 0 4px}
 .tyc>p{color:var(--ink-3);margin:0 0 18px}
 .tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.tc.hi{grid-column:1/-1;background:var(--ge-soft);border:1.5px solid var(--ge)}
+.tc.hi ol{margin:6px 0 0;padding-left:20px;font-size:15px;color:var(--ink-2)}.tc.hi li{margin:6px 0}.tc.hi li.on{color:var(--ink);font-weight:600}.tc.hi li.on::marker{color:var(--ge)}
+.tc.hi .tag{display:inline-block;margin-left:6px;background:var(--ge);color:var(--ge-ink);font-size:11px;font-weight:700;border-radius:980px;padding:2px 8px;vertical-align:middle}
 .tc{background:var(--surface);border-radius:20px;padding:22px;border-top:3px solid var(--c)}
 .tc h3{margin:0 0 4px;font-family:var(--font-d);font-size:20px;color:var(--c)}
 .tc .badge{margin:6px 0 10px}
@@ -279,6 +290,28 @@ const TYC_CAT={
  vg:{ge:{si:CERT_SI,no:[...CERT_NO,'Accesorios: controles, cargadores, audífonos u otros'],nota:'Planes de 1, 2 o 3 años. Uso exclusivamente doméstico. Certificado de Garantía Extendida Falabella 2024.'}},
  elec:{ge:{si:[...CERT_SI,'Visita técnica a domicilio para productos grandes, si la garantía del fabricante la contempla','Lavadoras, secadoras, cocinas y refrigeradores: equipo en préstamo (básico) mientras se repara, según disponibilidad'],no:[...CERT_NO,'Instalación, reinstalación o servicio a domicilio no contemplados','Mechas o quemadores de estufas a parafina y fallas por combustible no recomendado','Accesorios: controles remotos u otros'],nota:'Planes de 1, 2 o 3 años. Uso exclusivamente doméstico. Certificado de Garantía Extendida Falabella 2024.'}}
 };
+const GIFT_ICON='<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13"/><path d="M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8z"/></svg>';
+/* casos de reembolso del 100 % con Gift Card (certificado, sección III.B.3) */
+const REEMB=[
+ {id:'a',t:'Si falla (mecánica, eléctrica o electrónica) después de la segunda reparación de la garantía extendida y el servicio técnico emite un tercer diagnóstico de falla.',ok:()=>true},
+ {id:'b',t:'Productos de $80.000 o menos: se reembolsa luego de la revisión del servicio técnico, sin esperar reparaciones.',ok:P=>P>0&&P<=80000},
+ {id:'c',t:'Teléfonos celulares de $100.000 o menos: se reembolsa luego de la revisión técnica y el diagnóstico de falla de fábrica.',cats:['tel'],ok:P=>P>0&&P<=100000},
+ {id:'d',t:'Televisores de más de $1.500.000: se reembolsa solo si falla después de la segunda reparación y hay un tercer diagnóstico de falla.',cats:['elec'],ok:P=>P>1500000},
+ {id:'e',t:'Televisores de $1.500.000 o menos: se reembolsa luego de la revisión, autorización e informe técnico que acredite la falla de fábrica.',cats:['elec'],ok:P=>P>0&&P<=1500000}
+];
+const reembFor=c=>REEMB.filter(x=>!x.cats||x.cats.includes(c));
+function giftNote(c,P){
+  if(!P)return '';
+  let msgs=[];
+  if(P<=80000)msgs.push(`Este producto cuesta ${clp(P)}, menos de $80.000: si presenta falla, se devuelve el 100 % del precio pagado con Gift Card luego de la revisión técnica, sin esperar reparaciones.`);
+  else if(c==='tel'&&P<=100000)msgs.push(`Teléfono de ${clp(P)}, hasta $100.000: si presenta falla de fábrica, se devuelve el 100 % con Gift Card luego de la revisión y el diagnóstico técnico.`);
+  if(c==='elec'){
+    if(P<=1500000&&P>80000)msgs.push(`Si es televisor (hasta $1.500.000): se devuelve el 100 % con Gift Card luego de la revisión e informe técnico que acredite la falla de fábrica.`);
+    else if(P>1500000)msgs.push(`Si es televisor de más de $1.500.000: el reembolso del 100 % aplica si falla después de la segunda reparación y hay un tercer diagnóstico.`);
+  }
+  if(msgs.length)return `<div class="gc"><div class="ic">${GIFT_ICON}</div><div><b>Devolución del 100 % con Gift Card</b>${msgs.map(m=>`<p>${m}</p>`).join('')}</div></div>`;
+  return `<div class="gc soft"><div class="ic">${GIFT_ICON}</div><div><b>Devolución del 100 % con Gift Card</b><p>Si el producto falla después de la segunda reparación y hay un tercer diagnóstico, se devuelve el 100 % del precio pagado.</p></div></div>`;
+}
 const USO={t:'Cómo hacerla efectiva',si:['Llamar al 600 329 2002 o ir a Servicio al Cliente de cualquier tienda Falabella','Presentar la boleta de compra (sigue vigente si el producto se regala o vende)','Retracto: devolución de la garantía con la boleta hasta 3 meses después de contratarla','Válida de Arica a Punta Arenas e Isla de Chiloé']};
 
 /* estado */
@@ -315,14 +348,15 @@ function renderOut(){const c=cat(),v=S.v[c.id],P=v.P,n=S.n;
   ${row('Total (CTC)',k=>R[k]?`<span class="ctc">${clp(R[k].ctc)}</span>`:'')}
   ${row('Diferencia por cuota<small>vs garantía de producto</small>',k=>k==='nor'||!R[k]?'':`<span class="dif">+${clp(R[k].q-base.q)}</span><div class="sm">al mes</div>`,'rowd')}
   ${row('Qué cubre',k=>`<div class="cov">${PL[k].badge?`<span class="badge" style="--b:${PL[k].b};--bi:${PL[k].bi}">${PL[k].badge}</span><br>`:''}${PL[k].cov}</div>`)}
-  </tbody></table></div><div class="mcards">${c.prot.map(k=>{const p=PL[k],r=R[k];
+  </tbody></table></div>${giftNote(c.id,P)}<div class="mcards">${c.prot.map(k=>{const p=PL[k],r=R[k];
     const q=r?`<div class="q">${clp(r.q)}<small>${n} cuotas${si?' · precio contado':''}</small></div>`:`<div class="q"><small>Escribe su precio</small></div>`;
     const st=r?`<div class="st"><span>${k==='nor'?'Incluida':'Protección <b>'+clp(v[k])+'</b>'}</span><span>CTC <b>${clp(r.ctc)}</b></span>${k==='nor'?'':`<span class="dd">+${clp(r.q-base.q)} al mes</span>`}</div>`:'';
-    return `<article class="mc c-${k}" style="--c:${p.c}"><div>${p.rec?'<span class="rec">Recomendado</span>':''}<div class="hd"><svg viewBox="0 0 24 24">${PI[k]}</svg>${p.name}</div></div>${q}<div class="hs">${p.sub}</div>${st}<details><summary>${p.badge?`<span class="badge" style="--b:${p.b};--bi:${p.bi}">${p.badge}</span>`:''}</summary><p>${p.cov}</p></details></article>`}).join('')}</div>`}
+    return `<article class="mc c-${k}" style="--c:${p.c}"><div>${p.rec?'<span class="rec">Recomendado</span>':''}<div class="hd"><svg viewBox="0 0 24 24">${PI[k]}</svg>${p.name}</div></div>${q}<div class="hs">${p.sub}</div>${st}<details><summary>${p.badge?`<span class="badge" style="--b:${p.b};--bi:${p.bi}">${p.badge}</span>`:''}</summary><p>${p.cov}</p></details></article>`}).join('')}</div>${giftNote(c.id,P).replace('class="gc','class="gc mob')}`}
 
 function renderTyc(){const c=cat();$('tycSub').textContent=c.name+': qué cubre cada protección disponible en esta categoría.';
-  const ex=TYC_CAT[c.id];
-  $('tg').innerHTML=c.prot.map(k=>{const p=PL[k],t=(ex&&ex[k])||TYC[k];return `<article class="tc" style="--c:${p.c}"><h3>${p.name}</h3>${p.badge?`<span class="badge" style="--b:${p.b};--bi:${p.bi}">${p.badge}</span>`:''}<h4>Cubre</h4><ul>${t.si.map(x=>`<li>${x}</li>`).join('')}</ul><h4>No cubre</h4><ul>${t.no.map(x=>`<li>${x}</li>`).join('')}</ul><p class="note" style="margin-top:10px">${t.nota}</p></article>`}).join('')+(ex?`<article class="tc" style="--c:var(--seg)"><h3>${USO.t}</h3><ul>${USO.si.map(x=>`<li>${x}</li>`).join('')}</ul></article>`:'')}
+  const ex=TYC_CAT[c.id],P=S.v[c.id].P;
+  const hi=`<article class="tc hi" style="--c:var(--ge)"><h3>Devolución del 100 % con Gift Card</h3><p class="note" style="margin:2px 0 0">Si no se puede reparar, la garantía extendida devuelve el monto pagado por el producto en estos casos:</p><ol>${reembFor(c.id).map(x=>{const on=P&&x.id!=='a'&&x.ok(P);return `<li class="${on?'on':''}">${x.t}${on?'<span class="tag">Aplica a este precio</span>':''}</li>`}).join('')}</ol><p class="note" style="margin-top:10px">La Gift Card o certificado de compra vale 30 días (se puede reactivar en Servicio al Cliente), se usa en electrohogar Falabella y en una nueva garantía extendida, no se entrega en efectivo y no supera el valor pagado. Certificado de Garantía Extendida Falabella 2024.</p></article>`;
+  $('tg').innerHTML=hi+c.prot.map(k=>{const p=PL[k],t=(ex&&ex[k])||TYC[k];return `<article class="tc" style="--c:${p.c}"><h3>${p.name}</h3>${p.badge?`<span class="badge" style="--b:${p.b};--bi:${p.bi}">${p.badge}</span>`:''}<h4>Cubre</h4><ul>${t.si.map(x=>`<li>${x}</li>`).join('')}</ul><h4>No cubre</h4><ul>${t.no.map(x=>`<li>${x}</li>`).join('')}</ul><p class="note" style="margin-top:10px">${t.nota}</p></article>`}).join('')+(ex?`<article class="tc" style="--c:var(--seg)"><h3>${USO.t}</h3><ul>${USO.si.map(x=>`<li>${x}</li>`).join('')}</ul></article>`:'')}
 
 function renderFx(){$('fxIn').innerHTML=`<label>Precio de referencia<input id="fxP" inputmode="numeric" value="${FX.price.toLocaleString('es-CL')}"></label>`+TERMS.map(n=>`<label>${n} cuotas de<input id="fx${n}" inputmode="numeric" value="${FX.c[n].toLocaleString('es-CL')}"></label>`).join('')+
   `<label>CTC ref. · precio<input id="itP" inputmode="numeric" value="${ITE.price.toLocaleString('es-CL')}"></label><label>CTC ref. · cuotas<input id="itN" inputmode="numeric" value="${ITE.n}"></label><label>CTC ref. · total<input id="itC" inputmode="numeric" value="${ITE.ctc.toLocaleString('es-CL')}"></label>`}
@@ -332,7 +366,7 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clear
 
 /* eventos */
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S.cat=b.dataset.c;save();all()});
-[['iP','P'],['iGE','ge'],['iDR','dr'],['iDM','dm']].forEach(([id,k])=>{const el=$(id);el.addEventListener('input',()=>{const n=dg(el.value);S.v[S.cat][k]=n;el.value=n?n.toLocaleString('es-CL'):'';save();renderOut()})});
+[['iP','P'],['iGE','ge'],['iDR','dr'],['iDM','dm']].forEach(([id,k])=>{const el=$(id);el.addEventListener('input',()=>{const n=dg(el.value);S.v[S.cat][k]=n;el.value=n?n.toLocaleString('es-CL'):'';save();renderOut();if(k==='P')renderTyc()})});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;S.n=+b.dataset.n;save();renderTerms();renderOut()});
 $('rng').addEventListener('input',()=>{S.n=terms()[+$('rng').value];save();renderTerms();renderOut()});
 $('evt').addEventListener('change',()=>{S.evt=$('evt').checked;if(S.evt&&![6,10].includes(S.n))S.n=12;save();renderTerms();renderOut();toast(S.evt?'6, 10 y 12 cuotas a precio contado activado':'Cuotas normales')});
